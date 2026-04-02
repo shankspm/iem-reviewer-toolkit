@@ -260,6 +260,12 @@ h1 span { color: var(--accent-treble); }
   display: none;
 }
 
+.track-listen-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .track-expand-icon {
   font-size: 10px;
   color: var(--text-dim);
@@ -826,7 +832,7 @@ DATA.forEach((section, si) => {
         <div class="track-artist">${track.artist}</div>
         <div class="track-listen track-listen-mobile" style="color:${track.tagColor};background:${track.tagBg};font-size:9px;padding:3px 8px;">${track.tag}</div>
       </div>
-      <div class="track-listen-wrap" style="display:flex;align-items:center;gap:4px;">
+      <div class="track-listen-wrap">
         <div class="track-listen" style="color:${track.tagColor};background:${track.tagBg}">${track.tag}</div>
         <div class="track-expand-icon">▼</div>
       </div>
