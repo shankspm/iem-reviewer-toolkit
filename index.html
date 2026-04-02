@@ -256,6 +256,10 @@ h1 span { color: var(--accent-treble); }
   white-space: nowrap;
 }
 
+.track-listen-mobile {
+  display: none;
+}
+
 .track-expand-icon {
   font-size: 10px;
   color: var(--text-dim);
@@ -385,8 +389,17 @@ h1 span { color: var(--accent-treble); }
 
 @media (max-width: 600px) {
   .container { padding: 24px 14px 60px; }
-  .track { grid-template-columns: 24px 1fr; }
-  .track-listen { display: none; }
+  .track { 
+    grid-template-columns: 24px 1fr;
+    grid-template-rows: auto auto;
+  }
+  .track-listen-wrap {
+    display: none;
+  }
+  .track-listen-mobile {
+    display: inline-block;
+    margin-top: 4px;
+  }
   .track-expand-icon { display: none; }
   .stats-bar { gap: 20px; }
   .note-time { min-width: 40px; font-size: 9px; }
@@ -811,8 +824,9 @@ DATA.forEach((section, si) => {
       <div class="track-info">
         <div class="track-name">${track.name}</div>
         <div class="track-artist">${track.artist}</div>
+        <div class="track-listen track-listen-mobile" style="color:${track.tagColor};background:${track.tagBg};font-size:9px;padding:3px 8px;">${track.tag}</div>
       </div>
-      <div style="display:flex;align-items:center;gap:4px;">
+      <div class="track-listen-wrap" style="display:flex;align-items:center;gap:4px;">
         <div class="track-listen" style="color:${track.tagColor};background:${track.tagBg}">${track.tag}</div>
         <div class="track-expand-icon">▼</div>
       </div>
