@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IEM Testing Playlist</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0f;
+  --card-bg: #12121a;
+  --card-border: #1e1e2e;
+  --text: #e8e6e3;
+  --text-dim: #8a8a9a;
+  --accent-sub: #ff4d6a;
+  --accent-midbass: #ff8c42;
+  --accent-vocal: #38bdf8;
+  --accent-treble: #a78bfa;
+  --accent-stage: #34d399;
+  --accent-sep: #fbbf24;
+  --accent-sib: #f472b6;
+  --accent-dyn: #22d3ee;
+  --accent-air: #818cf8;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.grain {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 999;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 48px;
+  position: relative;
+}
+
+header::before {
+  content: '';
+  position: absolute;
+  top: -60px; left: 50%; transform: translateX(-50%);
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(167,139,250,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.badge {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-treble);
+  border: 1px solid rgba(167,139,250,0.3);
+  padding: 6px 16px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  animation: fadeDown 0.6s ease;
+}
+
+h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  animation: fadeDown 0.6s ease 0.1s both;
+}
+
+h1 span { color: var(--accent-treble); }
+
+.subtitle {
+  color: var(--text-dim);
+  font-size: 15px;
+  font-weight: 300;
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.6;
+  animation: fadeDown 0.6s ease 0.2s both;
+}
+
+.stats-bar {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 24px;
+  animation: fadeDown 0.6s ease 0.3s both;
+}
+
+.stat { text-align: center; }
+
+.stat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+.section {
+  margin-bottom: 36px;
+  animation: fadeUp 0.5s ease both;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.section-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.section-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-left: auto;
+}
+
+.section-arrow {
+  font-size: 14px;
+  color: var(--text-dim);
+  transition: transform 0.3s ease;
+}
+
+.section.collapsed .section-arrow { transform: rotate(-90deg); }
+.section.collapsed .tracks { display: none; }
+
+.section-why {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  margin: -8px 0 14px 22px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.tracks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Track tile - default collapsed state */
+.track {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.track::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.track:hover {
+  border-color: rgba(167,139,250,0.2);
+  transform: translateX(4px);
+}
+
+.track.expanded {
+  grid-template-columns: 28px 1fr auto;
+  border-color: rgba(167,139,250,0.25);
+  background: linear-gradient(135deg, var(--card-bg) 0%, rgba(167,139,250,0.03) 100%);
+}
+
+.track.expanded::before {
+  opacity: 1;
+}
+
+.track-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.track-info { min-width: 0; }
+
+.track-name {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-artist {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.track-listen {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.track-expand-icon {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-left: 8px;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.track.expanded .track-expand-icon {
+  transform: rotate(180deg);
+}
+
+/* Listening notes - expandable panel */
+.track-notes {
+  grid-column: 1 / -1;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1), 
+              padding 0.3s ease,
+              opacity 0.3s ease;
+  opacity: 0;
+  padding: 0 4px;
+}
+
+.track.expanded .track-notes {
+  max-height: 600px;
+  opacity: 1;
+  padding: 12px 4px 4px;
+}
+
+.note-item {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.track.expanded .note-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.track.expanded .note-item:nth-child(1) { transition-delay: 0.1s; }
+.track.expanded .note-item:nth-child(2) { transition-delay: 0.2s; }
+.track.expanded .note-item:nth-child(3) { transition-delay: 0.3s; }
+
+.note-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  padding-top: 2px;
+  flex-shrink: 0;
+  min-width: 48px;
+}
+
+.note-text {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+
+.note-text strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.note-divider {
+  height: 1px;
+  background: var(--card-border);
+  margin: 0 0 12px;
+  grid-column: 1 / -1;
+}
+
+/* Tip box */
+.tip-box {
+  margin-top: 48px;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(167,139,250,0.06), rgba(56,189,248,0.04));
+  border: 1px solid rgba(167,139,250,0.15);
+  border-radius: 14px;
+  animation: fadeUp 0.5s ease 0.8s both;
+}
+
+.tip-box h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tip-box ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tip-box li {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  padding-left: 16px;
+  position: relative;
+}
+
+.tip-box li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--accent-treble);
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  .container { padding: 24px 14px 60px; }
+  .track { grid-template-columns: 24px 1fr; }
+  .track-listen { display: none; }
+  .track-expand-icon { display: none; }
+  .stats-bar { gap: 20px; }
+  .note-time { min-width: 40px; font-size: 9px; }
+  .note-text { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="container">
+
+<header>
+  <div class="badge">IEM Reviewer Toolkit</div>
+  <h1>Your <span>Testing Playlist</span></h1>
+  <p class="subtitle">30 tracks from your Apple Music library. Tap any track to reveal what to listen for — sequential checkpoints that follow the song's timeline.</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">30</div><div class="stat-label">Tracks</div></div>
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">Test Areas</div></div>
+    <div class="stat"><div class="stat-num">~110</div><div class="stat-label">Minutes</div></div>
+  </div>
+</header>
+
+<div id="sections"></div>
+
+<div class="tip-box">
+  <h3>🎧 Review Workflow Tips</h3>
+  <ul>
+    <li><strong>Burn-in first:</strong> Play music through the IEM for 5–10 hours before critical listening. Think of it like breaking in new gym shoes.</li>
+    <li><strong>A/B against your Aria:</strong> Switch between the review unit and your Moondrop Aria after every 2–3 tracks. The Aria is your known reference — your "control group."</li>
+    <li><strong>Same volume:</strong> Match volume levels between IEMs before comparing. Our ears perceive louder as "better," which skews judgment.</li>
+    <li><strong>Apple Music Lossless:</strong> Enable Lossless (ALAC) in Settings → Music → Audio Quality. No point testing IEM detail retrieval on compressed AAC.</li>
+    <li><strong>Tip-roll:</strong> Try at least 2–3 ear tip sizes/materials. A bad seal kills bass response and makes any IEM sound thin — like judging a speaker through a wall.</li>
+    <li><strong>Note as you go:</strong> After each section, jot 2–3 words about what you heard. "Tight punchy bass" or "vocals recessed" — raw impressions are gold.</li>
+  </ul>
+</div>
+
+</div><!-- end container -->
+
+<script>
+const DATA = [
+  {
+    title: "Sub-Bass & Rumble",
+    color: "var(--accent-sub)",
+    colorHex: "#ff4d6a",
+    why: "Think of this as the foundation of a building — if the IEM can't do deep bass, everything above feels hollow.",
+    tracks: [
+      {
+        num: "01", name: "The Less I Know the Better", artist: "Tame Impala — Currents",
+        tag: "Synth bass depth", tagColor: "var(--accent-sub)", tagBg: "rgba(255,77,106,0.1)",
+        notes: [
+          { time: "0:00", text: "The bass synth enters low and round. <strong>Can you feel it in your chest</strong> or does it just sound like a hum? Good IEMs give this a physical \"weight\"" },
+          { time: "0:30+", text: "Bass and drums layer together. <strong>Does the bass stay distinct from the kick drum, or do they merge into one blob?</strong> Separation here = good driver control" },
+          { time: "1:30+", text: "Chorus — bass gets louder but the vocal should still sit clearly above it. If Kevin Parker's voice drowns in the bass, the IEM has <strong>mid-bass bleed</strong>" }
+        ]
+      },
+      {
+        num: "02", name: "Closer", artist: "Nine Inch Nails — The Downward Spiral",
+        tag: "Textured rumble", tagColor: "var(--accent-sub)", tagBg: "rgba(255,77,106,0.1)",
+        notes: [
+          { time: "0:00", text: "The mechanical loop has texture and grit in the sub-bass. <strong>Can you hear the \"grain\" of the distortion</strong>, or is it just a smooth low hum? Detail in dirty bass = resolving power" },
+          { time: "1:00+", text: "Trent's vocals enter over the grinding bass. <strong>The vocal should feel like it's in a separate layer</strong>, not buried under the low-end" },
+          { time: "3:00+", text: "Industrial layers pile up. Does the sub-bass maintain its shape or does it become a <strong>muddy mess</strong>? Tests driver composure under load" }
+        ]
+      },
+      {
+        num: "03", name: "Stronger", artist: "Kanye West — Graduation",
+        tag: "Deep synth bass", tagColor: "var(--accent-sub)", tagBg: "rgba(255,77,106,0.1)",
+        notes: [
+          { time: "0:00", text: "The Daft Punk sample has a clean synth bass drop. Listen for <strong>how deep it extends</strong> — on good IEMs, you feel the note \"bottom out\" and sustain. On weak ones, it just disappears" },
+          { time: "0:45+", text: "The 808 kick pattern starts. Each kick should have a <strong>tight attack followed by a round decay</strong> — like a bouncing ball. Cut short = lacks extension. Boomy = lacks control" },
+          { time: "2:00+", text: "Full production kicks in. Does the deep synth bass <strong>compete with or coexist with</strong> the vocal? Clean coexistence = good frequency separation" }
+        ]
+      },
+      {
+        num: "04", name: "Empire", artist: "Ogryzek",
+        tag: "Distorted 808 + pump", tagColor: "var(--accent-sub)", tagBg: "rgba(255,77,106,0.1)",
+        notes: [
+          { time: "0:00", text: "The 808 is intentionally clipped and distorted. You should hear the <strong>crunch/rattle on top of the bass note</strong>. If it sounds like a clean bass hit, the IEM is smoothing out detail" },
+          { time: "0:30+", text: "Sidechain pumping kicks in. The bass should rhythmically \"duck\" then swell back. Should feel like a <strong>breathing motion, not a stuttering one</strong>. Slow drivers smear this into a flat throb" },
+          { time: "1:00+", text: "Multiple bass layers stack up. <strong>Can you still hear the sidechain pumping?</strong> Or has it collapsed into a wall of noise? Ultimate budget IEM bass recovery speed test" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Mid-Bass Punch & Texture",
+    color: "var(--accent-midbass)",
+    colorHex: "#ff8c42",
+    why: "Like testing how hard a punch lands vs just feeling the wind — you want impact, not bloat.",
+    tracks: [
+      {
+        num: "05", name: "Seven Nation Army", artist: "The White Stripes — Elephant",
+        tag: "Iconic riff slam", tagColor: "var(--accent-midbass)", tagBg: "rgba(255,140,66,0.1)",
+        notes: [
+          { time: "0:00", text: "That iconic riff — actually a guitar pitched down, not a bass. <strong>Listen for the growl and bite in the upper harmonics</strong>, not just the low thump. Thump-only = missing texture" },
+          { time: "0:30+", text: "Jack White's vocals enter. The riff continues underneath — <strong>the two should occupy clearly different spaces</strong>. If the riff overwhelms the vocal, too much mid-bass emphasis" },
+          { time: "1:45+", text: "Drums kick in hard. <strong>The snare should crack like a whip against the riff.</strong> If the snare sounds dull or buried, the IEM's mid-bass is bloating into the midrange" }
+        ]
+      },
+      {
+        num: "06", name: "Hysteria", artist: "Muse — Absolution",
+        tag: "Bass riff drive", tagColor: "var(--accent-midbass)", tagBg: "rgba(255,140,66,0.1)",
+        notes: [
+          { time: "0:00", text: "The bass riff is fast, aggressive, and distorted. <strong>Each note should have a sharp leading edge</strong> (the \"attack\") followed by brief sustain. If notes blur together, the IEM can't keep up" },
+          { time: "0:45+", text: "Matt Bellamy's vocal enters. The bass riff doesn't stop — <strong>both should coexist without either masking the other</strong>. Mid-frequency separation test disguised as a banger" },
+          { time: "2:30+", text: "Guitar solo arrives over the still-running bass riff. <strong>Three layers now: drums, bass riff, guitar.</strong> Can you follow the bass riff even while the guitar solos?" }
+        ]
+      },
+      {
+        num: "07", name: "Cowboys from Hell", artist: "Pantera — Cowboys from Hell",
+        tag: "Kick drum attack", tagColor: "var(--accent-midbass)", tagBg: "rgba(255,140,66,0.1)",
+        notes: [
+          { time: "0:00", text: "Opening kick drum hits should feel like a punch. Each hit needs a <strong>sharp \"click\" on top and a thump underneath</strong>. All click, no thump = lacks mid-bass body. All thump = rolled-off upper mids" },
+          { time: "0:15+", text: "Dimebag's guitar riff enters with the drums. <strong>The kick drum should stay punchy even under the heavy guitar</strong> — it shouldn't get swallowed" },
+          { time: "2:00+", text: "Phil Anselmo's vocal over the full band. <strong>Can you still feel each individual kick drum hit during vocals?</strong> If the kicks disappear, the IEM is compressing dynamics" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Vocal Clarity & Timbre",
+    color: "var(--accent-vocal)",
+    colorHex: "#38bdf8",
+    why: "Vocals sit right in the midrange — if an IEM gets this wrong, the singer sounds like they're behind a curtain or shouting through a tin can.",
+    tracks: [
+      {
+        num: "08", name: "Nothing Else Matters", artist: "Metallica — Metallica (Remastered)",
+        tag: "Male vocal body", tagColor: "var(--accent-vocal)", tagBg: "rgba(56,189,248,0.1)",
+        notes: [
+          { time: "0:00", text: "Acoustic guitar fingerpicking, then Hetfield's voice. It should sound <strong>warm and full, with a slight natural rasp</strong>. If thin or nasal, the IEM scoops out the lower midrange (200-500Hz)" },
+          { time: "1:00+", text: "\"Never opened myself this way\" — listen to how his voice resonates on the word \"way\". <strong>You should hear chest resonance.</strong> Cheap IEMs strip this, making male vocals hollow" },
+          { time: "3:30+", text: "Full electric band kicks in. <strong>Hetfield's voice should remain equally clear</strong> as in the quiet intro. If it recedes behind the guitars, the IEM's midrange can't compete" }
+        ]
+      },
+      {
+        num: "09", name: "Shape of My Heart", artist: "Sting — Ten Summoner's Tales",
+        tag: "Breathy detail", tagColor: "var(--accent-vocal)", tagBg: "rgba(56,189,248,0.1)",
+        notes: [
+          { time: "0:00", text: "Nylon-string guitar. Each plucked note should have a soft <strong>\"thud\" of the finger hitting the string</strong> followed by the note ringing. No plucking texture = missing micro-detail" },
+          { time: "0:25+", text: "Sting's voice enters — breathy and intimate. <strong>Listen for breath sounds between phrases.</strong> Good IEMs make these audible without making them harsh" },
+          { time: "2:00+", text: "Subtle bass enters underneath. <strong>Sting's vocal should stay in the foreground.</strong> If the bass pushes his voice back, the IEM has mid-bass bleed into the vocal range" }
+        ]
+      },
+      {
+        num: "10", name: "Dernière danse", artist: "Indila — Mini World",
+        tag: "Female vocal range", tagColor: "var(--accent-vocal)", tagBg: "rgba(56,189,248,0.1)",
+        notes: [
+          { time: "0:00", text: "Sparse intro builds to Indila's vocal with vibrato. <strong>Can you hear the oscillation of each vibrato cycle</strong>, or does it just sound like a wavering note? Resolved vibrato = good midrange detail" },
+          { time: "1:00+", text: "Chorus — voice goes from intimate to powerful. <strong>Does her vocal timbre stay consistent?</strong> Timbre consistency across volume = accurate midrange reproduction" },
+          { time: "2:30+", text: "High vocal notes. <strong>Listen for strain or harshness.</strong> If her higher notes sound piercing, the IEM has a peak around 2-4kHz. They should sound effortful but clean" }
+        ]
+      },
+      {
+        num: "11", name: "Hawayein", artist: "Pritam / Arijit Singh — Jab Harry Met Sejal",
+        tag: "Vocal micro-texture", tagColor: "var(--accent-vocal)", tagBg: "rgba(56,189,248,0.1)",
+        notes: [
+          { time: "0:00", text: "Acoustic guitar intro leads to Arijit's entry. His voice has a <strong>distinctive breathy quality with micro-vibrato</strong> that most budget IEMs flatten out. Can you hear the tiny oscillations?" },
+          { time: "0:45+", text: "\"Hawayein\" — listen for the <strong>breath control and slight nasality</strong> that gives his voice character. If it sounds generic or flat, the IEM isn't resolving the 1-3kHz vocal character range" },
+          { time: "2:00+", text: "Strings swell behind his voice. <strong>His vocal should ride ON TOP of the strings, not inside them.</strong> Tests vocal forwardness when the arrangement fills up — like spotlighting the singer on a crowded stage" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Treble Extension & Detail",
+    color: "var(--accent-treble)",
+    colorHex: "#a78bfa",
+    why: "Like resolution on a camera — treble reveals whether the IEM can render fine shimmer or just blurs everything bright.",
+    tracks: [
+      {
+        num: "12", name: "Sultans of Swing", artist: "Dire Straits — Dire Straits",
+        tag: "Guitar sparkle", tagColor: "var(--accent-treble)", tagBg: "rgba(167,139,250,0.1)",
+        notes: [
+          { time: "0:00", text: "Clean electric guitar intro. <strong>Listen for the \"shimmer\" at the top of each note</strong> — the high-frequency harmonics that give Knopfler's tone its sparkle. Dull or muted = treble rolls off too early" },
+          { time: "1:30+", text: "Fingerpicking gets intricate. You should hear <strong>individual string scrapes and fret noise between notes</strong> — micro-details in the 8-12kHz range. Missing them = poor treble resolution" },
+          { time: "4:30+", text: "The final solo. Fast runs with each note clearly articulated. <strong>If the fast passages sound smeared or blurred</strong>, the treble response is too slow" }
+        ]
+      },
+      {
+        num: "13", name: "Everlong", artist: "Foo Fighters — The Colour And The Shape",
+        tag: "Ride cymbal detail", tagColor: "var(--accent-treble)", tagBg: "rgba(167,139,250,0.1)",
+        notes: [
+          { time: "0:00", text: "Acoustic intro transitions to electric. When distorted guitars hit, <strong>listen to the ride cymbal — it should have a clear \"ping\" followed by a wash of overtones</strong>. If it's just harsh \"tssss,\" the IEM has uncontrolled treble peaks" },
+          { time: "1:00+", text: "Full band — the <strong>hi-hat pattern should be crisp and rhythmically defined</strong>, not a continuous sizzle. Each hit individually audible even under the guitars" },
+          { time: "2:45+", text: "Quiet bridge section. The cymbal work becomes delicate. <strong>Can the IEM render soft, quiet treble detail?</strong> Or does everything below a certain volume just vanish?" }
+        ]
+      },
+      {
+        num: "14", name: "Tender Surrender", artist: "Steve Vai — Alien Love Secrets",
+        tag: "Harmonic overtones", tagColor: "var(--accent-treble)", tagBg: "rgba(167,139,250,0.1)",
+        notes: [
+          { time: "0:00", text: "Sustained notes with heavy vibrato. <strong>Listen for the harmonic overtones ringing above the fundamental</strong> — like a chord ringing within a single note. Rich overtones = treble resolution. Flat = treble roll-off" },
+          { time: "1:30+", text: "Artificial harmonics (pinch harmonics) — extremely high-frequency squealing notes. <strong>They should sound defined and musical, not piercing.</strong> If they hurt, the IEM spikes around 6-8kHz" },
+          { time: "3:00+", text: "Sustained bends with the whammy bar. <strong>The harmonic content shifts in real-time — you should hear the overtone \"rainbow\" smoothly morphing.</strong> On bad IEMs, it just sounds like a note going up and down" }
+        ]
+      },
+      {
+        num: "15", name: "Playing God", artist: "Polyphia — Remember That You Will Die",
+        tag: "Transient speed", tagColor: "var(--accent-treble)", tagBg: "rgba(167,139,250,0.1)",
+        notes: [
+          { time: "0:00", text: "Tapping intro. Each tapped note should be <strong>individually crisp — like separate pearls on a string</strong>, not a continuous stream. Blurred notes = poor transient response" },
+          { time: "0:30+", text: "Tempo ramps up. Hybrid picking at extreme speed. <strong>Can you count/follow individual notes or do they merge into a buzzing sound?</strong> Ultimate transient speed test" },
+          { time: "1:30+", text: "Multiple guitar layers enter. Even at high speed, <strong>you should tell there are multiple guitars playing different parts</strong>. If it collapses into one dense wall, the IEM can't handle fast transients AND separation simultaneously" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Soundstage & Imaging",
+    color: "var(--accent-stage)",
+    colorHex: "#34d399",
+    why: "Like the difference between watching a movie on a phone vs a cinema — can you feel where each instrument is placed in space?",
+    tracks: [
+      {
+        num: "16", name: "Comfortably Numb", artist: "Pink Floyd — The Wall",
+        tag: "Wide stereo field", tagColor: "var(--accent-stage)", tagBg: "rgba(52,211,153,0.1)",
+        notes: [
+          { time: "0:00", text: "Distant vocal enters with reverb. The voice should feel like it's <strong>placed in a large room, not right next to your ear</strong>. Close your eyes — can you sense the size of the \"space\" around the voice?" },
+          { time: "2:00+", text: "The guitar solo should feel like it's coming from <strong>a specific point slightly left or right of center, not from \"everywhere.\"</strong> This is imaging precision — pinpointing a sound source" },
+          { time: "4:30+", text: "The second, bigger solo. Compare spatial presentation to the first — <strong>this one should feel grander, wider, more enveloping</strong>. If both solos feel identical in size, the IEM has a small soundstage ceiling" }
+        ]
+      },
+      {
+        num: "17", name: "Knights of Cydonia", artist: "Muse — Black Holes and Revelations",
+        tag: "Multi-layer width", tagColor: "var(--accent-stage)", tagBg: "rgba(52,211,153,0.1)",
+        notes: [
+          { time: "0:00", text: "Galloping intro with guitars panned left and right. <strong>Each guitar should feel like it's coming from a different side of your head.</strong> Centered and merged = poor stereo separation" },
+          { time: "1:30+", text: "Synths, guitars, bass, drums all playing. <strong>The mix should feel \"wide\" — instruments arranged in a semicircle in front of you</strong>, not stacked on top of each other" },
+          { time: "4:00+", text: "Massive final buildup. Even at maximum density, <strong>you should still feel spatial width</strong>. If everything collapses to the center, the IEM loses soundstage under load — common budget IEM problem" }
+        ]
+      },
+      {
+        num: "18", name: "Tank!", artist: "SEAT BELTS — Cowboy Bebop OST",
+        tag: "Instrument placement", tagColor: "var(--accent-stage)", tagBg: "rgba(52,211,153,0.1)",
+        notes: [
+          { time: "0:00", text: "Brass stabs from different positions in the stereo field. <strong>Can you point to where each horn is?</strong> Left, center-left, right? That's imaging" },
+          { time: "0:20+", text: "Full jazz band — <strong>drums should feel centered, sax slightly off to one side, brass spread across the back</strong>. If everything feels like one point, no soundstage" },
+          { time: "1:00+", text: "Sax solo over rhythm section. <strong>The sax should feel \"forward\" and in front of the band</strong>, like a soloist stepping to the front of a stage. Tests depth — not just left-right but front-back" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Instrument Separation",
+    color: "var(--accent-sep)",
+    colorHex: "#fbbf24",
+    why: "Think of it as a crowded room — can you pick out individual conversations, or does everything merge into noise?",
+    tracks: [
+      {
+        num: "19", name: "Hallowed Be Thy Name", artist: "Iron Maiden — The Number of the Beast",
+        tag: "Dual guitar clarity", tagColor: "var(--accent-sep)", tagBg: "rgba(251,191,36,0.1)",
+        notes: [
+          { time: "0:00", text: "Slow intro builds with acoustic guitar, then electric layers. <strong>Track each new instrument as it enters</strong> — can you hear each one distinctly arrive?" },
+          { time: "1:30+", text: "Dave Murray and Adrian Smith play harmonized twin guitar leads. <strong>THE test — two guitars playing different notes in the same frequency range.</strong> Can you follow each as a separate melody?" },
+          { time: "5:00+", text: "Galloping rhythm under dual solos. Four things happening: bass gallop, kick drum, guitar 1, guitar 2. <strong>How many can you individually track?</strong> 4/4 = excellent. 2/4 = poor separation" }
+        ]
+      },
+      {
+        num: "20", name: "Clocks", artist: "Coldplay — A Rush of Blood to the Head",
+        tag: "Progressive layers", tagColor: "var(--accent-sep)", tagBg: "rgba(251,191,36,0.1)",
+        notes: [
+          { time: "0:00", text: "Piano riff alone. Notice the clarity and <strong>decay of each note</strong>" },
+          { time: "0:15+", text: "Bass enters underneath the piano. <strong>Both should remain individually audible</strong> — the bass shouldn't muffle the piano's lower register" },
+          { time: "1:00+", text: "Chris Martin's vocal enters as the fourth layer. <strong>All four elements (piano, bass, drums, vocal) should be simultaneously trackable.</strong> If the vocal pushes the piano away, the IEM prioritizes midrange at the expense of separation" }
+        ]
+      },
+      {
+        num: "21", name: "Black Hole Sun", artist: "Soundgarden — Superunknown",
+        tag: "Midrange congestion", tagColor: "var(--accent-sep)", tagBg: "rgba(251,191,36,0.1)",
+        notes: [
+          { time: "0:00", text: "Dreamy, phased guitar intro. When Chris Cornell's voice enters, both live in the same frequency range. <strong>Can you hear his voice AND the guitar as separate entities</strong>, or do they blend into midrange soup?" },
+          { time: "1:30+", text: "Chorus — more guitars pile in, all in the midrange. This is <strong>intentional midrange congestion</strong>. A good IEM keeps each guitar layer distinguishable" },
+          { time: "3:30+", text: "Heavy section — maximum midrange density. If it sounds like <strong>controlled chaos (each element identifiable), the IEM passes</strong>. If actual chaos (everything merged), it fails" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Sibilance & Harshness Check",
+    color: "var(--accent-sib)",
+    colorHex: "#f472b6",
+    why: "Some IEMs turn every \"S\" sound into a stabbing whistle — these tracks expose that flaw fast. Smooth Operator flips the test: does the IEM preserve smoothness where it should?",
+    tracks: [
+      {
+        num: "22", name: "In the End", artist: "LINKIN PARK — Hybrid Theory",
+        tag: "S/T harshness", tagColor: "var(--accent-sib)", tagBg: "rgba(244,114,182,0.1)",
+        notes: [
+          { time: "0:00", text: "Piano intro, then Mike Shinoda's rap. Listen to his \"S\" and \"T\" sounds — \"it StartS with...\" <strong>The S should be crisp but not piercing.</strong> If it makes you wince, sibilance spike around 6-8kHz" },
+          { time: "1:00+", text: "Chester's singing — \"I tried So hard and got So far\" — <strong>the \"S\" sounds in his singing are more energetic than speech</strong>. Do they stay controlled or become sharp/stabbing?" },
+          { time: "2:30+", text: "Full band with both vocalists. Hi-hat adds more high-frequency content. <strong>If the combination of vocal sibilance + hi-hat becomes fatiguing</strong>, the IEM will cause listening fatigue over long sessions — dealbreaker for daily use" }
+        ]
+      },
+      {
+        num: "23", name: "Espresso", artist: "Sabrina Carpenter — Espresso",
+        tag: "Female sibilance", tagColor: "var(--accent-sib)", tagBg: "rgba(244,114,182,0.1)",
+        notes: [
+          { time: "0:00", text: "Heavily produced vocal with boosted presence. <strong>Do the S sounds in her vocals sound airy and natural, or spitty and sharp?</strong> Female vocals are naturally more sibilant due to higher pitch" },
+          { time: "0:45+", text: "Chorus with layered vocals. <strong>Multiple instances of sibilant sounds stacking up.</strong> Does the stacking make it worse, or does it stay manageable?" },
+          { time: "Throughout", text: "Modern pop is mastered loud with boosted upper frequencies. <strong>If this track causes ear fatigue within 2-3 minutes</strong>, the IEM will be exhausting with any pop music. Wearability test as much as sibilance test" }
+        ]
+      },
+      {
+        num: "24", name: "Smooth Operator", artist: "Sade — Diamond Life",
+        tag: "Smoothness benchmark", tagColor: "var(--accent-sib)", tagBg: "rgba(244,114,182,0.1)",
+        notes: [
+          { time: "0:00", text: "Sax intro followed by Sade's voice. Her voice is naturally smooth — <strong>there is ZERO harshness in this recording. If you hear any sharpness, that's the IEM adding it.</strong> This is the inverse test" },
+          { time: "1:00+", text: "\"Smooth operator\" — the \"Sm\" and \"S\" should <strong>glide, not spit</strong>. This is your baseline — if this sounds harsh, the IEM fails every genre" },
+          { time: "2:30+", text: "Sax solo. Should sound <strong>warm and rounded, not thin or reedy</strong>. If it sounds harsh or biting, the IEM adds artificial brightness across the entire treble range" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Dynamic Range & Micro-Detail",
+    color: "var(--accent-dyn)",
+    colorHex: "#22d3ee",
+    why: "Like HDR on a display — can the IEM handle whisper-quiet passages and explosive crescendos without compressing them flat?",
+    tracks: [
+      {
+        num: "25", name: "Numb", artist: "LINKIN PARK — Meteora",
+        tag: "Soft-to-heavy swing", tagColor: "var(--accent-dyn)", tagBg: "rgba(34,211,238,0.1)",
+        notes: [
+          { time: "0:00", text: "Soft piano intro with a quiet synth pad behind it. <strong>Can you hear the synth pad, or does the piano mask it?</strong> Hearing both = good micro-detail retrieval at low volume" },
+          { time: "0:20+", text: "Chester's quiet verse vocal — singing softly. <strong>Listen for breath sounds and lip movements.</strong> These micro-details should be audible without cranking the volume" },
+          { time: "0:55+", text: "BANG — chorus hits with full distorted guitars. <strong>The jump from quiet to loud should feel dramatic</strong>, like whisper to shout. If both feel similar volume, the IEM compresses dynamics and loses emotional impact" }
+        ]
+      },
+      {
+        num: "26", name: "Heart of Courage", artist: "Two Steps From Hell — Invincible",
+        tag: "Orchestral swell", tagColor: "var(--accent-dyn)", tagBg: "rgba(34,211,238,0.1)",
+        notes: [
+          { time: "0:00", text: "Strings build gradually. The crescendo should feel <strong>continuous and smooth — like a wave building</strong>, not like someone turning up the volume in steps" },
+          { time: "1:00+", text: "Massive timpani and snare enter. <strong>These should hit with physical impact against the orchestra, not blend into it.</strong> Contrast between sustained strings and percussive transients is the test" },
+          { time: "1:45+", text: "Full orchestral climax. Does it still sound powerful and clear, or does it <strong>distort/clip/sound congested?</strong> Budget IEMs often literally distort at high SPL orchestral peaks — crackling or buzzing = driver hitting its limit" }
+        ]
+      },
+      {
+        num: "27", name: "Fade to Black", artist: "Metallica — Ride the Lightning",
+        tag: "Micro-detail + range", tagColor: "var(--accent-dyn)", tagBg: "rgba(34,211,238,0.1)",
+        notes: [
+          { time: "0:00", text: "Clean acoustic intro. Listen for tiny details — <strong>pick scrapes, string buzz, finger slides</strong>. These ambient sounds are extremely quiet. If you can hear them, excellent micro-detail retrieval" },
+          { time: "2:00+", text: "Electric guitars enter softly, then build. <strong>The shift from \"acoustic ballad\" to \"heavy metal\" should feel like a gradual transformation</strong>, not a sudden switch" },
+          { time: "3:30+", text: "Full heavy section. <strong>Can you still hear the bass guitar's individual note articulation</strong> under the wall of distortion? If yes, the IEM maintains detail resolution at high volumes — rare in budget IEMs" }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Upper Treble Air & Atmosphere",
+    color: "var(--accent-air)",
+    colorHex: "#818cf8",
+    why: "The 10kHz+ \"air\" region is like the difference between a room with windows open vs sealed shut — it's the shimmer, the reverb tails, the sense of space around a voice.",
+    tracks: [
+      {
+        num: "28", name: "Hurricane", artist: "Cannons — Fever Dream",
+        tag: "Airy vocal / stage", tagColor: "var(--accent-air)", tagBg: "rgba(129,140,248,0.1)",
+        notes: [
+          { time: "0:00", text: "Dreamy synth pads with reverb. The space should feel <strong>\"open\" — like being outdoors vs in a small room</strong>. This is the \"air\" band (10kHz+). Closed-in = IEM rolls off too early" },
+          { time: "0:30+", text: "Michelle Joy's vocal enters. It should <strong>float above the instrumental bed with \"air\" around it</strong> — a sense of space between her voice and the backing track. Voice glued to instruments = lacks upper treble extension" },
+          { time: "1:30+", text: "Chorus with layered ethereal vocals. The layers should feel <strong>transparent and stacked in depth — like looking through glass layers</strong>. If they merge into one thick vocal, the IEM can't resolve the spatial information" }
+        ]
+      },
+      {
+        num: "29", name: "The Night We Met", artist: "Lord Huron — 13 Reasons Why",
+        tag: "Reverb decay trails", tagColor: "var(--accent-air)", tagBg: "rgba(129,140,248,0.1)",
+        notes: [
+          { time: "0:00", text: "Massive reverb on the instruments. <strong>Listen to how long the reverb tail lasts</strong> — it should decay gradually over 2-3 seconds, fading smoothly into silence. Abrupt cutoff = IEM misses the quiet tail end" },
+          { time: "0:30+", text: "Vocal enters with its own reverb. <strong>You should hear the \"room\" around the voice — like the singer is in a cathedral.</strong> The reverb tail on each phrase should trail off naturally" },
+          { time: "2:00+", text: "Emotional peak. Even at louder dynamics, <strong>the reverb character should remain — the \"room\" shouldn't disappear</strong> when the music gets loud. If it does, the IEM sacrifices spatial detail under load" }
+        ]
+      },
+      {
+        num: "30", name: "Pussypodium", artist: "akiaura & LONOWN",
+        tag: "Chopped vocal transients", tagColor: "var(--accent-air)", tagBg: "rgba(129,140,248,0.1)",
+        notes: [
+          { time: "0:00", text: "Chopped, pitch-shifted vocal fragments. <strong>Each chop should feel like a distinct \"slice\" floating in space</strong> — not a continuous stream. Tests transient recovery in upper frequencies" },
+          { time: "0:30+", text: "Ethereal pads spread across the stereo field. They should feel <strong>wide and enveloping, with chopped vocals scattered within the space</strong> like objects floating in a room. Flat and narrow = can't render electronic stereo imaging" },
+          { time: "1:00+", text: "Bass drops enter underneath. Two worlds — deep bass below, airy atmosphere above. <strong>The gap between them should feel like a \"void\"</strong> — clean separation between sub-bass and upper air frequencies. If bass muddies the ethereal quality, frequency bleed across the entire range" }
+        ]
+      }
+    ]
+  }
+];
+
+// Render
+const container = document.getElementById('sections');
+let expandedTrack = null;
+
+DATA.forEach((section, si) => {
+  const sDiv = document.createElement('div');
+  sDiv.className = 'section';
+  sDiv.style.animationDelay = `${0.35 + si * 0.05}s`;
+
+  sDiv.innerHTML = `
+    <div class="section-header" onclick="toggleSection(this)">
+      <div class="section-dot" style="background:${section.color}"></div>
+      <div class="section-title">${section.title}</div>
+      <div class="section-count">${section.tracks.length} tracks</div>
+      <div class="section-arrow">▼</div>
+    </div>
+    <div class="section-why">${section.why}</div>
+    <div class="tracks"></div>
+  `;
+
+  const tracksDiv = sDiv.querySelector('.tracks');
+
+  section.tracks.forEach(track => {
+    const tDiv = document.createElement('div');
+    tDiv.className = 'track';
+    tDiv.style.setProperty('--track-accent', section.colorHex);
+    tDiv.querySelector?.('::before')?.style;
+
+    let notesHTML = track.notes.map(n => `
+      <div class="note-item">
+        <div class="note-time" style="color:${track.tagColor}">${n.time}</div>
+        <div class="note-text">${n.text}</div>
+      </div>
+    `).join('');
+
+    tDiv.innerHTML = `
+      <div class="track-num">${track.num}</div>
+      <div class="track-info">
+        <div class="track-name">${track.name}</div>
+        <div class="track-artist">${track.artist}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <div class="track-listen" style="color:${track.tagColor};background:${track.tagBg}">${track.tag}</div>
+        <div class="track-expand-icon">▼</div>
+      </div>
+      <div class="track-notes">${notesHTML}</div>
+    `;
+
+    // Set the accent bar color
+    tDiv.style.cssText += `--bar-color:${section.colorHex}`;
+
+    tDiv.addEventListener('click', (e) => {
+      if (e.target.closest('.section-header')) return;
+
+      if (expandedTrack && expandedTrack !== tDiv) {
+        expandedTrack.classList.remove('expanded');
+      }
+
+      tDiv.classList.toggle('expanded');
+      expandedTrack = tDiv.classList.contains('expanded') ? tDiv : null;
+
+      // Smooth scroll into view
+      if (tDiv.classList.contains('expanded')) {
+        setTimeout(() => {
+          tDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+      }
+    });
+
+    tracksDiv.appendChild(tDiv);
+  });
+
+  container.appendChild(sDiv);
+});
+
+function toggleSection(header) {
+  header.closest('.section').classList.toggle('collapsed');
+}
+
+// Set accent bar colors via CSS
+document.querySelectorAll('.track').forEach(t => {
+  const color = t.style.getPropertyValue('--bar-color');
+  if (color) {
+    t.style.setProperty('--bar-color', color);
+    const style = document.createElement('style');
+  }
+});
+
+// Add dynamic style for the accent bar
+const accentStyle = document.createElement('style');
+accentStyle.textContent = `
+  .track::before {
+    background: var(--bar-color, var(--accent-treble));
+  }
+`;
+document.head.appendChild(accentStyle);
+</script>
+</body>
+</html>
